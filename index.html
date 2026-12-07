@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lost &amp; Found</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly campus help desk run by Kelompok 4; warm, playful, Indonesian.
+   IDEA: a cute lost-and-found box — every report is a soft pastel luggage tag on a string.
+   PICTURE: "Kotak", a little cardboard-box mascot peeking out with a tag, beside the title; then the live wall of tags.
+   COLOUR and TYPE: pastel mood — strawberry milk for lost, butter yellow for found, sky blue accents, cocoa ink; Fredoka + Nunito.
+   LAYOUT: rounded header card with mascot and counters, pill tabs, bouncy tag grid; forms in one calm column. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff7fb,#1d1a24);--ink:light-dark(#4a3540,#f6e9f0);--mute:light-dark(#8a7480,#bba9b4);
+--line:light-dark(#f3dbe7,#3a3244);--card:light-dark(#ffffff,#262131);--field:light-dark(#ffffff,#2b2537);
+--found:light-dark(#ffe58a,#ffe17a);--foundink:#5a4300;--lost:light-dark(#ffb3c8,#ff9fbb);--lostink:#5c1730;
+--sky:light-dark(#bfe6ff,#8fc9f0);--mint:light-dark(#c8f2dc,#8fdcb4);--ok:light-dark(#1f8a55,#7fe0ab);--bad:light-dark(#d23f6a,#ff8fb0);--acc:light-dark(#ff7aa2,#ff8fb0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip;
+background-image:radial-gradient(light-dark(#ffe3ef,#2a2333) 1.5px,transparent 1.6px);background-size:26px 26px}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.08;margin:0;text-wrap:balance;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+.band{padding:clamp(18px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.top{padding-bottom:8px}
+.hero{background:linear-gradient(135deg,var(--sky),var(--lost) 55%,var(--found));color:#4a3540;border-radius:32px;padding:clamp(20px,3.5vw,40px);
+display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px 28px;align-items:center;box-shadow:0 10px 0 light-dark(#f6d3e2,#120f18)}
+.mascot{grid-row:span 2;width:clamp(96px,13vw,150px);height:auto;animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-3deg)}}
+.top h1{font-size:clamp(32px,5vw,52px)}
+.top p{margin:6px 0 0;max-width:46ch;font-weight:600}
+.who{display:inline-block;max-width:100%;font-size:14px;margin-top:12px;font-weight:700;background:rgba(255,255,255,.7);padding:5px 14px;border-radius:16px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;max-width:640px}
+.stat{background:rgba(255,255,255,.82);color:#4a3540;border-radius:22px;padding:12px 16px;flex:1 1 120px;text-align:center}
+.stat b{display:block;font:600 30px/1 Fredoka,sans-serif}.stat span{font-size:13px;font-weight:700}
+nav.tabs{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px)}
+.tabs .wrap{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px)}
+.tab{flex:none;border:2px solid var(--line);background:var(--card);padding:9px 16px;min-height:44px;font-weight:800;color:var(--mute);border-radius:99px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected=true]{color:#4a3540;background:var(--lost);border-color:var(--lost)}
+.tab .n{background:var(--acc);color:#fff;border-radius:99px;font-size:12px;padding:1px 7px;margin-left:6px}
+.bar{display:grid;grid-template-columns:minmax(0,2.2fr) repeat(3,minmax(0,1fr));gap:10px;margin-bottom:24px}
+input,select,textarea{background:var(--field);border:2px solid var(--line);border-radius:18px;padding:11px 14px;min-height:48px;width:100%;font-size:16px}
+textarea{min-height:100px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{border:0;border-radius:99px;padding:11px 20px;min-height:44px;font-weight:800;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 4px 0 light-dark(#e0587f,#b8476a);transition:transform .12s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 light-dark(#e0587f,#b8476a)}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn.y{background:var(--found);color:var(--foundink);box-shadow:0 4px 0 #e6c24a}
+.btn.sm{padding:7px 14px;min-height:38px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:28px 20px}
+.tag{position:relative;border-radius:16px 16px 26px 26px;padding:32px 16px 18px;cursor:pointer;
+clip-path:polygon(24% 0,76% 0,100% 14%,100% 100%,0 100%,0 14%);
+transition:transform .25s cubic-bezier(.3,1.6,.5,1);text-align:left;border:0;width:100%;display:flex;flex-direction:column;gap:8px}
+.tag:hover{transform:translateY(-5px) rotate(-1.5deg)}
+.tag:nth-child(even):hover{transform:translateY(-5px) rotate(1.5deg)}
+.tag.temuan{background:var(--found);color:var(--foundink)}.tag.hilang{background:var(--lost);color:var(--lostink)}
+.tag.selesai{background:var(--mint);color:#1d4a33}
+.hole{position:absolute;top:11px;left:50%;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 3px rgba(255,255,255,.7)}
+.thumb{aspect-ratio:4/3;border-radius:18px;background:rgba(255,255,255,.55);display:grid;place-items:center;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb svg{width:58px;height:58px;opacity:.6}
+.kind{font:600 13px/1 Fredoka,sans-serif;letter-spacing:.03em}
+.tag h3{font-size:20px}
+.meta{font-size:14px;line-height:1.4;font-weight:600}
+.chip{display:inline-block;font-size:12px;font-weight:800;border-radius:99px;padding:2px 9px;background:rgba(255,255,255,.7);margin-left:6px;vertical-align:1px}
+.empty{border:3px dashed var(--line);border-radius:26px;padding:36px 20px;text-align:center;color:var(--mute);font-weight:700;background:var(--card)}
+.empty svg{display:block;margin:0 auto 10px;width:84px}
+.form{max-width:640px;display:grid;gap:14px;background:var(--card);border-radius:28px;padding:clamp(16px,3vw,28px);border:2px solid var(--line)}
+.form label{display:grid;gap:6px;font-weight:800;font-size:15px}
+.form small{font-weight:600;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{border:3px solid var(--line);border-radius:22px;padding:14px;cursor:pointer;display:block;font-weight:600}
+.seg label b{font:600 18px Fredoka,sans-serif;display:block}
+.seg input:checked+label.l{border-color:var(--lost);background:color-mix(in srgb,var(--lost) 30%,transparent)}
+.seg input:checked+label.f{border-color:var(--found);background:color-mix(in srgb,var(--found) 35%,transparent)}
+.seg input:focus-visible+label{outline:3px solid var(--acc)}
+section h2{font-size:30px;margin-bottom:6px}
+.sub{color:var(--mute);margin:0 0 20px;font-weight:600}
+.list{display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;border:2px solid var(--line);border-radius:22px;padding:12px 16px;background:var(--card)}
+.row .txt{flex:1 1 260px}.row .act{display:flex;gap:8px;flex-wrap:wrap}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}
+.st-menunggu{color:light-dark(#b07800,#ffd36b)}.st-disetujui{color:var(--ok)}.st-ditolak{color:var(--bad)}
+.tbl{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:4px 12px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-size:13px;color:var(--mute);font-weight:800}
+h3.sec{font-size:21px;margin:30px 0 10px}
+.ov{position:fixed;inset:0;background:rgba(74,53,64,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.ov.on{display:flex}
+.modal{background:var(--card);color:var(--ink);border-radius:30px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:24px;border:3px solid var(--lost)}
+.modal .thumb{background:var(--bg);margin-bottom:14px}
+.modal dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 12px;margin:14px 0}
+.modal dt{color:var(--mute);font-size:14px;font-weight:700}.modal dd{margin:0;overflow-wrap:anywhere}
+.mh{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.x{background:var(--bg);border:0;border-radius:50%;font-size:26px;line-height:1;cursor:pointer;min-width:44px;min-height:44px;color:var(--ink)}
+.idbox{border:2px dashed var(--sky);border-radius:20px;padding:14px;display:grid;gap:12px;background:light-dark(#f4fbff,#202a36)}
+.idbox h4{margin:0;font:600 17px Fredoka,sans-serif}
+.chk{display:flex!important;grid-template-columns:none!important;gap:10px!important;align-items:flex-start;font-weight:600!important}
+.chk input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--acc)}
+.pics{display:flex;gap:8px;flex-wrap:wrap}
+.pic{border:0;padding:0;width:72px;height:54px;border-radius:10px;overflow:hidden;cursor:zoom-in;background:var(--bg)}
+.pic img{width:100%;height:100%;object-fit:cover}
+.big{width:100%;border-radius:18px;display:block;margin-top:12px;background:var(--bg)}
+.badge{display:inline-block;font-size:12px;font-weight:800;border-radius:99px;padding:2px 9px;background:var(--sky);color:#24435a;margin:2px 4px 2px 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90vw}
+.toast.on{opacity:1}
+.note{background:light-dark(#eef8ff,#24303d);border-radius:18px;padding:12px 16px;font-size:14px;color:var(--ink);font-weight:600}
+footer{text-align:center;color:var(--mute);font-weight:700;font-size:14px;padding:10px 16px 34px}
+[hidden]{display:none!important}
+@media(max-width:820px){.mascot{grid-row:auto}.stats{grid-column:1/-1;max-width:none}}
+@media(max-width:860px){.bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bar .q{grid-column:1/-1}}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr);text-align:center}.mascot{margin:0 auto}.stats{justify-content:center}.two{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 12px}.tag h3{font-size:17px}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.tag,.btn{transition:none}.tag:hover,.tag:nth-child(even):hover{transform:none}.mascot{animation:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top band"><div class="wrap hero">
+  <svg class="mascot" viewBox="0 0 160 150" aria-hidden="true">
+  <ellipse cx="80" cy="142" rx="56" ry="7" fill="rgba(74,53,64,.18)"/>
+  <path d="M26 62h108v66a12 12 0 0 1-12 12H38a12 12 0 0 1-12-12z" fill="#f2c79b"/>
+  <path d="M26 62h108v14H26z" fill="#e5b083"/>
+  <path d="M26 62 10 40l52-6 18 28zM134 62l16-22-52-6-18 28z" fill="#f8d7b3"/>
+  <ellipse cx="60" cy="98" rx="6" ry="7.5" fill="#4a3540"/><ellipse cx="100" cy="98" rx="6" ry="7.5" fill="#4a3540"/>
+  <circle cx="62" cy="95" r="2" fill="#fff"/><circle cx="102" cy="95" r="2" fill="#fff"/>
+  <ellipse cx="46" cy="112" rx="8" ry="5" fill="#ff9fbb" opacity=".8"/><ellipse cx="114" cy="112" rx="8" ry="5" fill="#ff9fbb" opacity=".8"/>
+  <path d="M72 110q8 8 16 0" fill="none" stroke="#4a3540" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M118 30q14-20 22-6" fill="none" stroke="#4a3540" stroke-width="2.5" stroke-dasharray="3 4"/>
+  <g transform="rotate(14 138 26)"><path d="M126 6h20l8 8v26h-36V14z" fill="#ffe17a"/><circle cx="136" cy="14" r="3" fill="#fff7fb"/><path d="M126 24h22M126 31h15" stroke="#5a4300" stroke-width="2.5" stroke-linecap="round"/></g>
+</svg>
+  <div>
+    <h1>Lost &amp; Found</h1>
+    <p>Ada barang yang hilang, atau kamu menemukan barang milik orang lain? Laporkan di sini, cari barangnya, lalu ajukan klaim.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px"><div class="who" id="who" style="margin-top:0">Menghubungkan…</div><button class="btn sm" id="btnAuth" type="button">Masuk / Daftar</button></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="sL">–</b><span>Barang hilang</span></div>
+    <div class="stat"><b id="sF">–</b><span>Barang ditemukan</span></div>
+    <div class="stat"><b id="sD">–</b><span>Sudah kembali</span></div>
+  </div>
+</div></header>
+
+<nav class="tabs" aria-label="Menu"><div class="wrap" role="tablist">
+  <button class="tab" role="tab" data-v="cari" aria-selected="true">Cari barang</button>
+  <button class="tab" role="tab" data-v="lapor" aria-selected="false">Buat laporan</button>
+  <button class="tab" role="tab" data-v="saya" aria-selected="false">Laporan &amp; klaim saya</button>
+  <button class="tab" role="tab" data-v="admin" aria-selected="false" id="tabAdmin" hidden>Kelompok 4 (Admin)<span class="n" id="nPend" hidden></span></button>
+</div></nav>
+
+<main class="band"><div class="wrap">
+  <div class="note" id="status" hidden></div>
+
+  <section id="v-cari">
+    <div class="bar">
+      <input class="q" id="q" type="search" placeholder="Cari nama barang, lokasi, ciri-ciri…" aria-label="Cari">
+      <select id="fType" aria-label="Jenis"><option value="">Semua jenis</option><option value="hilang">Hilang</option><option value="temuan">Ditemukan</option></select>
+      <select id="fCat" aria-label="Kategori"><option value="">Semua kategori</option></select>
+      <select id="fSt" aria-label="Status"><option value="open">Belum kembali</option><option value="">Semua status</option><option value="selesai">Sudah kembali</option></select>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="v-lapor" hidden>
+    <h2>Buat laporan</h2>
+    <p class="sub">Isi selengkap mungkin. Untuk barang temuan, jangan tulis semua ciri khusus agar pemilik asli bisa membuktikannya saat klaim.</p>
+    <form class="form" id="fRep" novalidate>
+      <div class="seg" role="radiogroup" aria-label="Jenis laporan">
+        <div><input type="radio" name="type" id="tH" value="hilang" checked><label class="l" for="tH"><b>Barang hilang</b>Saya kehilangan sesuatu</label></div>
+        <div><input type="radio" name="type" id="tT" value="temuan"><label class="f" for="tT"><b>Barang ditemukan</b>Saya menemukan sesuatu</label></div>
+      </div>
+      <label>Nama barang<input name="title" maxlength="80" required placeholder="Contoh: Dompet kulit cokelat"></label>
+      <div class="two">
+        <label>Kategori<select name="cat" id="rCat" required></select></label>
+        <label>Tanggal<input name="date" type="date" required></label>
+      </div>
+      <label>Lokasi<input name="loc" maxlength="100" required placeholder="Contoh: Perpustakaan lantai 2"></label>
+      <label>Deskripsi <small>(warna, merek, isi, ciri umum)</small><textarea name="desc" maxlength="600"></textarea></label>
+      <label>Kontak yang bisa dihubungi <small>(No. WA / email, tampil untuk semua pengguna)</small><input name="contact" maxlength="80"></label>
+      <label>Foto <small>(opsional, maks. 10 MB)</small><input name="photo" type="file" accept="image/*"></label>
+      <div><button class="btn" id="btnRep" type="submit">Kirim laporan</button></div>
+    </form>
+  </section>
+
+  <section id="v-saya" hidden>
+    <h2>Laporan &amp; klaim saya</h2>
+    <p class="sub">Tandai laporan sebagai selesai bila barang sudah kembali ke pemiliknya.</p>
+    <h3 class="sec">Laporan saya</h3><div class="list" id="myRep"></div>
+    <h3 class="sec">Klaim yang saya ajukan</h3><div class="list" id="myClaim"></div>
+  </section>
+
+  <section id="v-admin" hidden>
+    <h2>Panel Kelompok 4</h2>
+    <p class="sub">Halo, Kelompok 4! Periksa bukti klaim, setujui atau tolak, lalu tandai barang yang sudah diserahkan ke pemiliknya.</p>
+    <h3 class="sec">Klaim menunggu verifikasi</h3><div id="aClaims"></div>
+    <h3 class="sec">Klaim yang sudah diproses</h3><p class="sub" style="margin:0 0 10px">Setelah barang diserahkan, hapus foto kartu identitas agar data pribadi tidak tersimpan terlalu lama.</p><div id="aDone"></div>
+    <h3 class="sec">Semua laporan</h3><div id="aReps"></div>
+  </section>
+</div></main>
+
+<footer>Dikelola dengan sayang oleh Kelompok 4</footer>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+{
+// ====== KONFIGURASI: isi dengan data project Supabase kamu (Project Settings → API) ======
+const SUPABASE_URL = 'https://scyegkikdriduqyjuyvo.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_-imUl-n872X77m0iYWgSfw_3DnZR9ZZ';
+const EMAIL_DOMAIN = 'lostfound-k4.app'; // NIM diubah jadi alamat login internal, tidak perlu email asli
+// ==========================================================================================
+
+const CATS=['Elektronik','Dompet & kartu','Kunci','Tas','Pakaian','Dokumen','Aksesoris','Botol & alat makan','Lainnya'];
+const IDT=['KTM (Kartu Tanda Mahasiswa)','KTP','SIM','Kartu pegawai / dosen','Kartu pelajar','Lainnya'];
+const ICON={Elektronik:'<rect x="14" y="6" width="36" height="52" rx="6"/><circle cx="32" cy="50" r="3"/>','Dompet & kartu':'<rect x="6" y="16" width="52" height="34" rx="5"/><path d="M40 28h18v12H40z"/>',Kunci:'<circle cx="20" cy="32" r="12"/><path d="M32 32h26M50 32v10M44 32v7"/>',Tas:'<rect x="10" y="22" width="44" height="34" rx="6"/><path d="M22 22v-6a10 10 0 0 1 20 0v6"/>',Pakaian:'<path d="M22 8 8 18l6 10 6-4v32h24V24l6 4 6-10L42 8c-2 5-6 7-10 7s-8-2-10-7z"/>',Dokumen:'<path d="M14 6h26l10 10v42H14z"/><path d="M22 28h20M22 36h20M22 44h14"/>',Aksesoris:'<circle cx="32" cy="36" r="16"/><path d="M26 8h12l-2 12h-8z"/>','Botol & alat makan':'<path d="M26 6h12v8l4 8v36H22V22l4-8z"/>',Lainnya:'<rect x="10" y="14" width="44" height="40" rx="6"/><path d="M10 26h44"/>'};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtD=d=>{try{return new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}catch(e){return d}};
+const ago=t=>new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const toastEl=$('#toast');let tt;
+const toast=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2800)};
+const status=m=>{const s=$('#status');s.hidden=!m;s.textContent=m||''};
+
+let sb=null,me=null,isAdmin=false,reports=[],claims=[],signed={},view='cari';
+
+for(const sel of ['#fCat','#rCat'])$(sel).insertAdjacentHTML('beforeend',CATS.map(c=>`<option>${esc(c)}</option>`).join(''));
+$('#fRep').date.value=new Date().toISOString().slice(0,10);
+
+const items=()=>reports.filter(r=>!r.removed);
+const stLabel=s=>s==='selesai'?'Sudah kembali':s==='proses'?'Proses serah terima':'Aktif';
+const pubUrl=p=>sb.storage.from('foto-barang').getPublicUrl(p).data.publicUrl;
+const thumb=it=>`<div class="thumb">${it.photo?`<img alt="" loading="lazy" src="${esc(pubUrl(it.photo))}">`:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round">${ICON[it.cat]||ICON.Lainnya}</svg>`}</div>`;
+const empty='<svg viewBox="0 0 64 56" aria-hidden="true"><path d="M8 20h48v28a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6z" fill="#f2c79b"/><path d="M8 20 2 10l22-2 8 12zM56 20l6-10-22-2-8 12z" fill="#f8d7b3"/><circle cx="24" cy="36" r="3" fill="#4a3540"/><circle cx="40" cy="36" r="3" fill="#4a3540"/><path d="M28 45q4-3 8 0" fill="none" stroke="#4a3540" stroke-width="2.5" stroke-linecap="round"/></svg>';
+const EMP=t=>`<div class="empty">${empty}${t}</div>`;
+
+// ---------- data ----------
+async function load(){
+  const r=await sb.from('reports').select('*').order('created_at',{ascending:false});
+  if(r.error){status('Data tidak dapat dimuat: '+r.error.message);return}
+  reports=r.data||[];
+  if(me){const c=await sb.from('claims').select('*').order('created_at',{ascending:false});claims=c.error?[]:(c.data||[])}else claims=[];
+  if(isAdmin){const paths=claims.flatMap(c=>[c.id_photo,c.own_photo]).filter(p=>p&&!signed[p]);
+    if(paths.length){const s=await sb.storage.from('identitas').createSignedUrls(paths,3600);for(const x of s.data||[])if(x.signedUrl)signed[x.path]=x.signedUrl}}
+  status('');render()}
+
+// ---------- render ----------
+function renderStats(){const all=items();
+  $('#sL').textContent=all.filter(i=>i.type==='hilang'&&i.status!=='selesai').length;
+  $('#sF').textContent=all.filter(i=>i.type==='temuan'&&i.status!=='selesai').length;
+  $('#sD').textContent=all.filter(i=>i.status==='selesai').length;
+  const p=claims.filter(c=>c.status==='menunggu').length;const n=$('#nPend');n.hidden=!(isAdmin&&p);n.textContent=p}
+
+function renderGrid(){const q=$('#q').value.trim().toLowerCase(),t=$('#fType').value,c=$('#fCat').value,s=$('#fSt').value;
+  const list=items().filter(i=>(!t||i.type===t)&&(!c||i.cat===c)&&(s==='open'?i.status!=='selesai':!s||i.status===s)&&
+    (!q||[i.title,i.loc,i.descr,i.cat].join(' ').toLowerCase().includes(q)));
+  $('#grid').innerHTML=list.length?list.map(i=>`<button class="tag ${esc(i.type)} ${i.status==='selesai'?'selesai':''}" data-i="${esc(i.id)}">
+    <span class="hole"></span>${thumb(i)}<span class="kind">${i.type==='hilang'?'HILANG':'DITEMUKAN'}${i.status!=='aktif'?`<span class="chip">${esc(stLabel(i.status))}</span>`:''}</span>
+    <h3>${esc(i.title)}</h3><span class="meta">${esc(i.loc)}<br>${esc(fmtD(i.date))} · ${esc(i.cat)}</span></button>`).join('')
+    :`<div class="empty" style="grid-column:1/-1">${empty}${items().length?'Tidak ada barang yang cocok dengan pencarian ini.':'Kotaknya masih kosong. Jadilah yang pertama melapor lewat tab “Buat laporan”!'}</div>`}
+
+function renderMine(){
+  if(!me){$('#myRep').innerHTML=EMP('Masuk dengan NIM untuk melihat laporanmu.');$('#myClaim').innerHTML='';return}
+  const mine=reports.filter(i=>i.owner===me.id&&!i.removed);
+  $('#myRep').innerHTML=mine.length?mine.map(i=>`<div class="row"><div class="txt"><span class="dot" style="background:${i.type==='hilang'?'var(--lost)':'var(--found)'}"></span><b>${esc(i.title)}</b> · ${i.type==='hilang'?'Hilang':'Ditemukan'}<br><small>${esc(i.loc)} · ${esc(fmtD(i.date))} · ${esc(stLabel(i.status))}</small></div>
+    <div class="act">${i.status!=='selesai'?`<button class="btn sm" data-act="done" data-i="${esc(i.id)}">Tandai sudah kembali</button>`:''}<button class="btn sm ghost" data-act="del" data-i="${esc(i.id)}">Hapus</button></div></div>`).join('')
+    :EMP('Kamu belum membuat laporan.');
+  const mc=claims.filter(c=>c.claimant===me.id);
+  $('#myClaim').innerHTML=mc.length?mc.map(c=>`<div class="row"><div class="txt"><b>${esc(c.item_title)}</b><br><small>Diajukan ${esc(ago(c.created_at))}</small></div><b class="st-${esc(c.status)}">${esc(c.status==='menunggu'?'Menunggu verifikasi':c.status==='disetujui'?'Disetujui! Bawa kartu asli & hubungi Kelompok 4 untuk mengambil barang':'Ditolak')}</b></div>`).join('')
+    :EMP('Kamu belum mengajukan klaim.')}
+
+const pics=c=>[c.id_photo&&['Kartu identitas',c.id_photo],c.own_photo&&['Bukti kepemilikan',c.own_photo]].filter(Boolean)
+  .map(([l,p])=>signed[p]?`<button class="pic" data-src="${esc(signed[p])}" data-l="${esc(l)}" title="${esc(l)}"><img alt="${esc(l)}" loading="lazy" src="${esc(signed[p])}"></button>`:'').join('');
+const idInfo=c=>`<span class="badge">${esc(c.id_type)}</span><br><b>${esc(c.id_name)}</b><br><small>No. ${esc(c.id_num)}</small><div class="pics" style="margin-top:6px">${pics(c)}</div>`;
+const claimant=c=>`${esc(c.claimant_name)}<br><small>NIM ${esc(c.claimant_nim)}</small>`;
+
+function renderAdmin(){if(!isAdmin)return;
+  const pend=claims.filter(c=>c.status==='menunggu');
+  $('#aClaims').innerHTML=pend.length?`<div class="tbl"><table class="stack"><thead><tr><th>Barang</th><th>Pengklaim</th><th>Tanda pengenal</th><th>Bukti / ciri-ciri</th><th>Kontak</th><th>Aksi</th></tr></thead><tbody>${pend.map(c=>`<tr><td><b>${esc(c.item_title)}</b><br><small>${esc(ago(c.created_at))}</small></td><td>${claimant(c)}</td><td>${idInfo(c)}</td><td>${esc(c.proof)}</td><td>${esc(c.contact)}</td>
+    <td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-act="ok" data-c="${esc(c.id)}">Setujui</button><button class="btn sm ghost" data-act="no" data-c="${esc(c.id)}">Tolak</button></div></td></tr>`).join('')}</tbody></table></div>`
+    :EMP('Tidak ada klaim yang menunggu. Santai dulu!');
+  const done=claims.filter(c=>c.status!=='menunggu');
+  $('#aDone').innerHTML=done.length?`<div class="tbl"><table class="stack"><thead><tr><th>Barang</th><th>Pengklaim</th><th>Hasil</th><th>Tanda pengenal</th><th>Aksi</th></tr></thead><tbody>${done.map(c=>`<tr><td><b>${esc(c.item_title)}</b></td><td>${claimant(c)}</td><td><b class="st-${esc(c.status)}">${c.status==='disetujui'?'Disetujui':'Ditolak'}</b></td><td>${idInfo(c)}</td>
+    <td>${(c.id_photo||c.own_photo)?`<button class="btn sm ghost" data-act="wipe" data-c="${esc(c.id)}">Hapus foto identitas</button>`:'<small>Foto sudah dihapus</small>'}</td></tr>`).join('')}</tbody></table></div>`
+    :EMP('Belum ada klaim yang diproses.');
+  const all=reports;
+  $('#aReps').innerHTML=all.length?`<div class="tbl"><table class="stack"><thead><tr><th>Barang</th><th>Jenis</th><th>Pelapor</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${all.map(i=>`<tr><td><b>${esc(i.title)}</b>${i.removed?' <small>(disembunyikan)</small>':''}<br><small>${esc(i.loc)} · ${esc(fmtD(i.date))}</small></td><td>${i.type==='hilang'?'Hilang':'Ditemukan'}</td><td>${esc(i.reporter_name)}</td><td>${esc(stLabel(i.status))}</td>
+    <td><div style="display:flex;gap:6px;flex-wrap:wrap">${i.status!=='selesai'?`<button class="btn sm" data-act="done" data-i="${esc(i.id)}">Sudah kembali</button>`:`<button class="btn sm ghost" data-act="reopen" data-i="${esc(i.id)}">Buka lagi</button>`}${i.removed?`<button class="btn sm ghost" data-act="show" data-i="${esc(i.id)}">Tampilkan</button>`:`<button class="btn sm ghost" data-act="del" data-i="${esc(i.id)}">Sembunyikan</button>`}</div></td></tr>`).join('')}</tbody></table></div>`
+    :EMP('Belum ada laporan.')}
+
+function renderWho(){
+  $('#who').textContent=me?(isAdmin?`Masuk sebagai Kelompok 4 · Admin (NIM ${me.nim})`:`Masuk sebagai ${me.nama} · NIM ${me.nim}`):'Kamu melihat sebagai tamu. Masuk dengan NIM untuk melapor atau mengklaim.';
+  $('#btnAuth').textContent=me?'Keluar':'Masuk / Daftar';
+  $('#tabAdmin').hidden=!isAdmin}
+
+function render(){renderWho();renderStats();renderGrid();renderMine();renderAdmin()}
+
+function show(v){if(v==='admin'&&!isAdmin)v='cari';view=v;document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+  for(const s of ['cari','lapor','saya','admin'])$('#v-'+s).hidden=s!==v;
+  if((v==='lapor'||v==='saya')&&!me&&sb)openAuth()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
+['#q','#fType','#fCat','#fSt'].forEach(s=>$(s).addEventListener('input',renderGrid));
+
+// ---------- modal ----------
+const ov=$('#ov'),modal=$('#modal');
+const close=()=>ov.classList.remove('on');
+const openModal=h=>{modal.innerHTML=h;ov.classList.add('on');const x=$('#mx');if(x){x.focus();x.onclick=close}};
+ov.addEventListener('click',e=>{if(e.target===ov)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+// ---------- login dengan NIM ----------
+const nimEmail=n=>n.trim().toLowerCase().replace(/[^a-z0-9]/g,'')+'@'+EMAIL_DOMAIN;
+function openAuth(mode='masuk'){
+  const daftar=mode==='daftar';
+  openModal(`<div class="mh"><h2 style="font-size:26px">${daftar?'Daftar akun':'Masuk'}</h2><button class="x" aria-label="Tutup" id="mx">×</button></div>
+  <form id="fAuth" class="form" style="border:0;padding:0;margin-top:10px">
+    <label>NIM<input name="nim" required maxlength="20" autocomplete="username" placeholder="Contoh: F1E126019"></label>
+    ${daftar?'<label>Nama lengkap<input name="nama" required maxlength="60" autocomplete="name"></label>':''}
+    <label>Password <small>(minimal 6 karakter)</small><input name="pw" type="password" required minlength="6" autocomplete="${daftar?'new-password':'current-password'}"></label>
+    <div><button class="btn" type="submit">${daftar?'Daftar':'Masuk'}</button></div>
+    <p class="note">${daftar?'Sudah punya akun? <a href="#" id="swap">Masuk di sini</a>':'Belum punya akun? <a href="#" id="swap">Daftar dengan NIM</a>'}</p>
+  </form>`);
+  $('#swap').onclick=e=>{e.preventDefault();openAuth(daftar?'masuk':'daftar')};
+  $('#fAuth').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,nim=f.nim.value.trim().toUpperCase(),pw=f.pw.value;
+    if(!/^[A-Z0-9]{4,20}$/.test(nim))return toast('NIM hanya boleh huruf dan angka.');
+    if(pw.length<6)return toast('Password minimal 6 karakter.');
+    const b=f.querySelector('button');b.disabled=true;
+    try{
+      if(daftar){const nama=f.nama.value.trim();if(!nama){b.disabled=false;return toast('Isi nama lengkap.')}
+        const r=await sb.auth.signUp({email:nimEmail(nim),password:pw,options:{data:{nim,nama}}});
+        if(r.error)throw r.error;
+        if(!r.data.session){const l=await sb.auth.signInWithPassword({email:nimEmail(nim),password:pw});if(l.error)throw l.error}
+        toast('Akun dibuat. Selamat datang!')}
+      else{const r=await sb.auth.signInWithPassword({email:nimEmail(nim),password:pw});if(r.error)throw r.error;toast('Berhasil masuk.')}
+      close()}
+    catch(err){b.disabled=false;const m=String(err.message||'');
+      toast(/already registered|already been registered/i.test(m)?'NIM ini sudah terdaftar. Silakan masuk.':/Invalid login/i.test(m)?'NIM atau password salah.':/confirm/i.test(m)?'Akun belum aktif: matikan “Confirm email” di Supabase.':'Gagal: '+m)}})}
+$('#btnAuth').addEventListener('click',async()=>{if(!sb)return toast('Hubungkan ke Supabase dulu (lihat PANDUAN.md).');if(me){await sb.auth.signOut();toast('Kamu sudah keluar.')}else openAuth()});
+
+async function setUser(session){
+  if(!session){me=null;isAdmin=false;signed={};await load();return}
+  const p=await sb.from('profiles').select('id,nim,nama').eq('id',session.user.id).single();
+  me=p.data||{id:session.user.id,nim:session.user.user_metadata?.nim||'?',nama:session.user.user_metadata?.nama||'Pengguna'};
+  const a=await sb.rpc('is_admin');isAdmin=a.data===true;
+  await load();if(view==='admin'&&!isAdmin)show('cari')}
+
+// ---------- detail & klaim ----------
+function openItem(id,preview){const i=reports.find(r=>r.id===id);if(!i)return;
+  const mineClaim=me&&claims.find(c=>c.claimant===me.id&&c.item===id);
+  const own=me&&i.owner===me.id;
+  const canClaim=preview||(i.type==='temuan'&&i.status==='aktif'&&me&&!own&&!mineClaim);
+  const why=preview||i.type!=='temuan'?'':!me?'Masuk dengan NIM untuk mengajukan klaim.':i.status!=='aktif'?'Barang ini sedang diproses atau sudah kembali, jadi tidak bisa diklaim lagi.':own?'Ini laporan kamu sendiri, jadi form klaim tidak muncul di sini.':'';
+  openModal(`<div class="mh"><div><span class="kind">${i.type==='hilang'?'BARANG HILANG':'BARANG DITEMUKAN'}</span><h2 style="font-size:26px;margin-top:4px">${esc(i.title)}</h2></div><button class="x" aria-label="Tutup" id="mx">×</button></div>
+  ${thumb(i)}<dl><dt>Kategori</dt><dd>${esc(i.cat)}</dd><dt>Lokasi</dt><dd>${esc(i.loc)}</dd><dt>Tanggal</dt><dd>${esc(fmtD(i.date))}</dd><dt>Status</dt><dd>${esc(stLabel(i.status))}</dd>
+  <dt>Pelapor</dt><dd>${esc(i.reporter_name)}</dd>${i.contact?`<dt>Kontak</dt><dd>${esc(i.contact)}</dd>`:''}${i.descr?`<dt>Deskripsi</dt><dd>${esc(i.descr)}</dd>`:''}</dl>
+  ${i.type==='hilang'&&i.status!=='selesai'?'<p class="note">Melihat barang ini? Hubungi pelapor lewat kontak di atas, atau buat laporan “Barang ditemukan”.</p>':''}
+  ${mineClaim?`<p class="note">Kamu sudah mengajukan klaim: <b class="st-${esc(mineClaim.status)}">${esc(mineClaim.status)}</b>.</p>`:''}
+  ${why?`<p class="note">${esc(why)}</p>`:''}${!me&&i.type==='temuan'?'<button class="btn sm" id="goLogin" type="button">Masuk dengan NIM</button>':''}
+  ${!preview&&!canClaim&&isAdmin&&i.type==='temuan'?'<button class="btn ghost sm" id="pv" type="button">Pratinjau form klaim (admin)</button>':''}
+  ${canClaim?`<form id="fClaim" class="form" style="margin-top:8px">${preview?'<p class="note">Mode pratinjau: begini tampilan form untuk pengklaim. Tombol kirim dinonaktifkan.</p>':''}<h3>Ini milik saya</h3>
+    <label>Bukti kepemilikan <small>(ciri khusus yang tidak tertulis di atas: isi, goresan, wallpaper, nomor seri…)</small><textarea name="proof" required maxlength="600"></textarea></label>
+    <div class="idbox"><h4>Verifikasi tanda pengenal</h4>
+      <label>Jenis kartu<select name="idType">${IDT.map(t=>`<option>${esc(t)}</option>`).join('')}</select></label>
+      <div class="two"><label>Nama sesuai kartu<input name="idName" required maxlength="80"></label><label>Nomor kartu <small>(NIM / nomor identitas)</small><input name="idNum" required maxlength="40"></label></div>
+      <label>Foto kartu identitas <small>(wajib, boleh tutup NIK/alamat jika memakai KTP)</small><input name="idPhoto" type="file" accept="image/*" required></label>
+      <label>Foto bukti kepemilikan <small>(opsional: nota, kotak barang, atau foto lama kamu dengan barang ini)</small><input name="ownPhoto" type="file" accept="image/*"></label>
+      <label class="chk"><input type="checkbox" name="agree" required><span>Saya setuju data ini hanya dilihat admin Kelompok 4 untuk verifikasi, dan saya akan menunjukkan kartu asli saat serah terima.</span></label>
+    </div>
+    <label>Kontak kamu<input name="contact" required maxlength="80" placeholder="No. WA / email"></label>
+    <div><button class="btn y" ${preview?'disabled':''}>${preview?'Ajukan klaim (pratinjau)':'Ajukan klaim'}</button></div></form>`:''}`);
+  const gl=$('#goLogin');if(gl)gl.onclick=()=>openAuth();
+  const pv=$('#pv');if(pv)pv.onclick=()=>openItem(id,true);
+  const f=$('#fClaim');if(!f||preview)return;
+  f.addEventListener('submit',async e=>{e.preventDefault();const v=k=>f[k].value.trim();
+    if(!v('proof')||!v('contact')||!v('idName')||!v('idNum'))return toast('Lengkapi bukti, data kartu, dan kontak.');
+    const idF=f.idPhoto.files[0],ownF=f.ownPhoto.files[0];
+    if(!idF)return toast('Unggah foto kartu identitas dulu ya.');
+    if(!f.agree.checked)return toast('Centang persetujuan verifikasi dulu ya.');
+    if([idF,ownF].some(x=>x&&x.size>10*1024*1024))return toast('Foto terlalu besar (maks. 10 MB).');
+    const btn=f.querySelector('button.btn');btn.disabled=true;btn.textContent='Mengirim…';
+    try{const idPath=await upload('identitas',idF),ownPath=ownF?await upload('identitas',ownF):null;
+      const r=await sb.from('claims').insert({item:id,proof:v('proof'),contact:v('contact'),id_type:f.idType.value,id_name:v('idName'),id_num:v('idNum'),id_photo:idPath,own_photo:ownPath});
+      if(r.error)throw r.error;
+      close();toast('Klaim terkirim! Kelompok 4 akan memeriksanya.');load()}
+    catch(err){btn.disabled=false;btn.textContent='Ajukan klaim';toast('Gagal mengirim klaim: '+(err.message||err))}})}
+$('#grid').addEventListener('click',e=>{const t=e.target.closest('.tag');if(t)openItem(t.dataset.i)});
+document.body.addEventListener('click',e=>{const p=e.target.closest('.pic');if(!p)return;
+  openModal(`<div class="mh"><h2 style="font-size:24px">${esc(p.dataset.l)}</h2><button class="x" aria-label="Tutup" id="mx">×</button></div><img class="big" alt="${esc(p.dataset.l)}" src="${esc(p.dataset.src)}"><p class="note" style="margin-top:12px">Cocokkan nama dan foto di kartu dengan orang yang datang mengambil barang.</p>`)});
+
+// ---------- unggah foto ----------
+async function shrink(file){const img=await createImageBitmap(file);const k=Math.min(1,1400/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
+async function upload(bucket,file){const path=`${me.id}/${rid()}.jpg`;
+  const r=await sb.storage.from(bucket).upload(path,await shrink(file),{contentType:'image/jpeg'});if(r.error)throw r.error;return path}
+
+// ---------- buat laporan ----------
+$('#fRep').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
+  if(!me)return openAuth();
+  const v=k=>f[k].value.trim();
+  if(!v('title')||!v('loc')||!v('date'))return toast('Lengkapi nama barang, lokasi, dan tanggal.');
+  const file=f.photo.files[0];if(file&&file.size>10*1024*1024)return toast('Foto terlalu besar (maks. 10 MB).');
+  const btn=$('#btnRep');btn.disabled=true;btn.textContent='Mengirim…';
+  try{const photo=file?await upload('foto-barang',file):null;
+    const r=await sb.from('reports').insert({type:f.type.value,title:v('title'),cat:f.cat.value,loc:v('loc'),date:v('date'),descr:v('desc'),contact:v('contact'),photo});
+    if(r.error)throw r.error;
+    f.reset();f.date.value=new Date().toISOString().slice(0,10);toast('Laporan terkirim.');await load();show('cari')}
+  catch(err){toast('Gagal menyimpan: '+(err.message||err))}
+  finally{btn.disabled=false;btn.textContent='Kirim laporan'}});
+
+// ---------- aksi tombol ----------
+document.body.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  const arm=t=>{if(b.dataset.armed==='1')return false;b.dataset.armed='1';b.textContent=t;return true};
+  try{let r;
+    if(a==='done')r=await sb.from('reports').update({status:'selesai'}).eq('id',b.dataset.i);
+    if(a==='reopen')r=await sb.from('reports').update({status:'aktif'}).eq('id',b.dataset.i);
+    if(a==='show')r=await sb.from('reports').update({removed:false}).eq('id',b.dataset.i);
+    if(a==='del'){if(arm('Yakin? Klik lagi'))return;r=await sb.from('reports').update({removed:true}).eq('id',b.dataset.i)}
+    if(a==='ok'||a==='no'){const c=claims.find(x=>x.id===b.dataset.c);
+      r=await sb.from('claims').update({status:a==='ok'?'disetujui':'ditolak'}).eq('id',b.dataset.c);
+      if(!r.error&&a==='ok'&&c)r=await sb.from('reports').update({status:'proses'}).eq('id',c.item)}
+    if(a==='wipe'){if(arm('Yakin hapus? Klik lagi'))return;const c=claims.find(x=>x.id===b.dataset.c);
+      const paths=[c?.id_photo,c?.own_photo].filter(Boolean);if(paths.length)await sb.storage.from('identitas').remove(paths);
+      r=await sb.from('claims').update({id_photo:null,own_photo:null}).eq('id',b.dataset.c)}
+    if(r?.error)throw r.error;
+    b.disabled=true;toast({done:'Ditandai sudah kembali.',reopen:'Laporan dibuka lagi.',show:'Laporan ditampilkan lagi.',del:'Laporan disembunyikan.',ok:'Klaim disetujui. Barang masuk proses serah terima.',no:'Klaim ditolak.',wipe:'Foto identitas dihapus.'}[a]);
+    await load()}
+  catch(err){toast('Gagal: '+(err.message||err))}});
+
+// ---------- mulai ----------
+async function init(){
+  if(!window.supabase||SUPABASE_URL.startsWith('ISI_')){
+    $('#who').textContent='Aplikasi belum dihubungkan ke Supabase.';
+    status('Isi SUPABASE_URL dan SUPABASE_ANON_KEY di bagian KONFIGURASI (lihat PANDUAN.md).');
+    $('#grid').innerHTML=`<div class="empty" style="grid-column:1/-1">${empty}Belum terhubung ke database.</div>`;return}
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  status('Memuat data…');
+  const {data}=await sb.auth.getSession();await setUser(data.session);
+  sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT')setTimeout(()=>setUser(session),0)});
+  setInterval(()=>{if(document.visibilityState==='visible')load()},30000)}
+init();
+}
+</script>
+</body>
+</html>
